@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Toy Catch Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #a8d8ff, #7bc8ff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+            color: #0c1b33;
+        }
+        
+        h1 {
+            color: #FF6B6B;
+            text-shadow: 2px 2px 0 #FFD700;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 700px;
+            max-width: 95vw;
+            height: 500px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 15px 0;
+            border: 3px solid #FF6B6B;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #FF6B6B, #C44545);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #8B2E2E;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #8B2E2E;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #8B2E2E;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            width: 700px;
+            max-width: 95vw;
+            margin-bottom: 15px;
+        }
+        
+        .score, .lives {
+            background: linear-gradient(to bottom, #4ECDC4, #2A9D8F);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        
+        .score {
+            color: #FFD700;
+        }
+        
+        .lives {
+            color: #FF6B6B;
+        }
+        
+        .quiz-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #a8d8ff, #7bc8ff);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+            border: 3px solid #FF6B6B;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .quiz-title {
+            font-size: 2rem;
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 2px 2px 0 #FFD700;
+        }
+        
+        .quiz-question {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 90%;
+            color: #0c1b33;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #FF6B6B;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 80%;
+            max-width: 450px;
+        }
+        
+        .quiz-option {
+            background: linear-gradient(to bottom, #FF6B6B, #C44545);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 3px 0 #8B2E2E;
+        }
+        
+        .quiz-option:hover {
+            background: linear-gradient(to bottom, #E55A5A, #A83A3A);
+            transform: scale(1.03);
+        }
+        
+        .game-over, .victory {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #a8d8ff, #7bc8ff);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+            border: 3px solid #FF6B6B;
+            border-radius: 15px;
+        }
+        
+        .game-over h2, .victory h2 {
+            font-size: 3rem;
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 #FFD700;
+        }
+        
+        .victory h2 {
+            color: #4ECDC4;
+            text-shadow: 2px 2px 0 #FF6B6B;
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            width: 700px;
+            max-width: 95vw;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            border: 2px solid #FF6B6B;
+        }
+        
+        .instructions h3 {
+            color: #FF6B6B;
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .instructions p {
+            margin-bottom: 8px;
+            line-height: 1.4;
+            text-align: center;
+            color: #0c1b33;
+            font-size: 0.95rem;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 20;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 1;
+            user-select: none;
+        }
+        
+        .quiz-snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 1;
+            user-select: none;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .game-container {
+                height: 450px;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .quiz-title {
+                font-size: 1.5rem;
+            }
+            
+            .quiz-question {
+                font-size: 1.2rem;
+                margin-bottom: 15px;
+                padding: 10px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .score, .lives {
+                width: 200px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎄 Christmas Toy Catch Game 🎁</h1>
+    
+    <div class="controls">
+        <button id="startBtn">Start Game</button>
+        <button id="pauseBtn">Pause</button>
+    </div>
+    
+    <div class="stats">
+        <div class="score">Toys: <span id="scoreValue">0</span></div>
+        <div class="lives">Missed: <span id="livesValue">0</span>/3</div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="quiz-container" id="quizContainer">
+            <h2 class="quiz-title">🎅 Christmas Quiz 🎄</h2>
+            <p class="quiz-question" id="quizQuestion"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p style="font-size: 1.3rem; margin-bottom: 15px; color: #0c1b33;">You caught: <span id="finalScore">0</span> toys</p>
+            <button id="restartBtn">Play Again</button>
+        </div>
+        
+        <div class="victory" id="victory">
+            <h2>Congratulations! 🎉</h2>
+            <p style="font-size: 1.3rem; margin-bottom: 15px; color: #0c1b33;">You collected 50 toys and earned a Christmas firework show!</p>
+            <button id="victoryRestartBtn">Play Again</button>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h3>How to Play</h3>
+        <p>Use LEFT and RIGHT arrow keys or MOUSE to move the box and catch falling toys.</p>
+        <p>Each caught toy gives you 1 point.</p>
+        <p>If you miss 3 toys, the game ends.</p>
+        <p>Every 5 points, you'll get a Christmas quiz question. Answer correctly to continue, or lose 5 points for a wrong answer.</p>
+        <p>Collect 50 toys to win!</p>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const victoryRestartBtn = document.getElementById('victoryRestartBtn');
+        const scoreValue = document.getElementById('scoreValue');
+        const livesValue = document.getElementById('livesValue');
+        const quizContainer = document.getElementById('quizContainer');
+        const quizQuestion = document.getElementById('quizQuestion');
+        const quizOptions = document.getElementById('quizOptions');
+        const gameOver = document.getElementById('gameOver');
+        const victory = document.getElementById('victory');
+        const finalScore = document.getElementById('finalScore');
+        
+        // Set canvas dimensions
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        
+        // Game state
+        let game = {
+            running: false,
+            paused: false,
+            score: 0,
+            lives: 0,
+            box: {
+                x: canvas.width / 2 - 90, // УВЕЛИЧЕНО для очень большой коробки
+                y: canvas.height - 150,   // УВЕЛИЧЕНО для очень большой коробки
+                width: 180,               // ЗНАЧИТЕЛЬНО УВЕЛИЧЕНО: было 150
+                height: 135,              // ЗНАЧИТЕЛЬНО УВЕЛИЧЕНО: было 105
+                speed: 10
+            },
+            toys: [],
+            lastToyTime: 0,
+            toyInterval: 1200,
+            lastScoreForQuiz: 0,
+            snowflakes: [],
+            quizSnowflakes: [],
+            toyImages: {},
+            backgroundImage: null,
+            boxImage: null
+        };
+        
+        // Christmas quiz questions for kids 10-11 years old
+        const quizQuestions = [
+            {
+                question: "What do people traditionally decorate for Christmas?",
+                options: ["A Christmas tree", "A pumpkin"],
+                correct: 0
+            },
+            {
+                question: "Who brings presents to children on Christmas Eve?",
+                options: ["Santa Claus", "The Easter Bunny"],
+                correct: 0
+            },
+            {
+                question: "What do reindeer pull through the sky?",
+                options: ["Santa's sleigh", "A flying carpet"],
+                correct: 0
+            },
+            {
+                question: "What do people often hang on their fireplace at Christmas?",
+                options: ["Christmas stockings", "Their hats"],
+                correct: 0
+            },
+            {
+                question: "What do carolers do at Christmas?",
+                options: ["Sing Christmas songs", "Dance in the streets"],
+                correct: 0
+            },
+            {
+                question: "What is the name of Santa's famous reindeer with a red nose?",
+                options: ["Rudolph", "Comet"],
+                correct: 0
+            },
+            {
+                question: "What do people build out of snow in winter?",
+                options: ["Snowmen", "Sandcastles"],
+                correct: 0
+            },
+            {
+                question: "What do people send to friends and family at Christmas?",
+                options: ["Christmas cards", "Text messages"],
+                correct: 0
+            },
+            {
+                question: "What do children leave out for Santa on Christmas Eve?",
+                options: ["Cookies and milk", "Pizza and soda"],
+                correct: 0
+            },
+            {
+                question: "What do people put on top of the Christmas tree?",
+                options: ["A star or angel", "A teddy bear"],
+                correct: 0
+            }
+        ];
+        
+        // Toy types with images and colors
+        const toyTypes = [
+            { 
+                imageUrl: "https://i.pinimg.com/736x/dc/ca/01/dcca018f35fe311d0e4a85940aca50a0.jpg",
+                name: "Hello Kitty",
+                width: 70,
+                height: 70
+            },
+            { 
+                imageUrl: "https://i.pinimg.com/736x/50/4b/b0/504bb003d636e2ea05a43e252eeba0f0.jpg", 
+                name: "Doll",
+                width: 60,
+                height: 80
+            },
+            { 
+                imageUrl: "https://i.pinimg.com/736x/8b/d2/1c/8bd21cdf8c0f6fecae099b5694695164.jpg", 
+                name: "Toy Car",
+                width: 90,
+                height: 55
+            },
+            { 
+                imageUrl: "https://i.pinimg.com/1200x/94/96/d0/9496d0f979fb1cf5cdb25b954ffd554a.jpg", 
+                name: "Building Blocks",
+                width: 70,
+                height: 70
+            },
+            { 
+                imageUrl: "https://i.pinimg.com/736x/4c/93/d9/4c93d97ff6cd84773ed27c6b6254456b.jpg", 
+                name: "Plush Toy",
+                width: 70,
+                height: 70
+            }
+        ];
+
+        // Background and box images
+        const backgroundImageUrl = "https://i.pinimg.com/736x/98/82/5f/98825f2394537f85d192e011d6942fd1.jpg";
+        const boxImageUrl = "https://i.pinimg.com/1200x/76/e5/6b/76e56bebf350a00d8eac6ae23517909b.jpg";
+        
+        // Initialize game
+        function init() {
+            game.score = 0;
+            game.lives = 0;
+            game.toys = [];
+            game.lastScoreForQuiz = 0;
+            game.box.x = canvas.width / 2 - 90; // УВЕЛИЧЕНО для очень большой коробки
+            game.box.y = canvas.height - 150;   // УВЕЛИЧЕНО для очень большой коробки
+            game.snowflakes = [];
+            game.quizSnowflakes = [];
+            game.toyInterval = 1200;
+            
+            // Create initial snowflakes
+            for (let i = 0; i < 40; i++) {
+                createSnowflake();
+            }
+            
+            // Load images
+            loadImages();
+            
+            updateStats();
+            gameOver.style.display = 'none';
+            victory.style.display = 'none';
+            
+            if (!game.running) {
+                game.running = true;
+                gameLoop();
+            }
+        }
+        
+        // Load all images
+        function loadImages() {
+            // Load background image
+            game.backgroundImage = new Image();
+            game.backgroundImage.src = backgroundImageUrl;
+            
+            // Load box image
+            game.boxImage = new Image();
+            game.boxImage.src = boxImageUrl;
+            
+            // Load toy images
+            toyTypes.forEach((toyType, index) => {
+                const img = new Image();
+                img.src = toyType.imageUrl;
+                game.toyImages[index] = img;
+            });
+        }
+        
+        // Create a snowflake
+        function createSnowflake() {
+            game.snowflakes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2.5 + 0.8,
+                speed: Math.random() * 2.5 + 1.2,
+                sway: Math.random() * 2 - 1
+            });
+        }
+        
+        // Create quiz snowflakes
+        function createQuizSnowflakes() {
+            game.quizSnowflakes = [];
+            const quizContainer = document.getElementById('quizContainer');
+            const width = quizContainer.offsetWidth;
+            const height = quizContainer.offsetHeight;
+            
+            for (let i = 0; i < 25; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'quiz-snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = `${Math.random() * width}px`;
+                snowflake.style.top = `${Math.random() * height}px`;
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                quizContainer.appendChild(snowflake);
+                
+                game.quizSnowflakes.push({
+                    element: snowflake,
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    speed: Math.random() * 2.5 + 1.2,
+                    sway: Math.random() * 2 - 1
+                });
+            }
+        }
+        
+        // Update quiz snowflakes
+        function updateQuizSnowflakes() {
+            const quizContainer = document.getElementById('quizContainer');
+            const width = quizContainer.offsetWidth;
+            const height = quizContainer.offsetHeight;
+            
+            for (let i = 0; i < game.quizSnowflakes.length; i++) {
+                const snowflake = game.quizSnowflakes[i];
+                
+                snowflake.y += snowflake.speed;
+                snowflake.x += snowflake.sway;
+                
+                // If snowflake goes below container, reset it to top
+                if (snowflake.y > height) {
+                    snowflake.y = -20;
+                    snowflake.x = Math.random() * width;
+                }
+                
+                // If snowflake goes beyond horizontal bounds, reset sway
+                if (snowflake.x < 0 || snowflake.x > width) {
+                    snowflake.sway = -snowflake.sway;
+                }
+                
+                // Update snowflake position
+                snowflake.element.style.left = `${snowflake.x}px`;
+                snowflake.element.style.top = `${snowflake.y}px`;
+            }
+        }
+        
+        // Remove quiz snowflakes
+        function removeQuizSnowflakes() {
+            for (let i = 0; i < game.quizSnowflakes.length; i++) {
+                const snowflake = game.quizSnowflakes[i];
+                if (snowflake.element.parentNode) {
+                    snowflake.element.parentNode.removeChild(snowflake.element);
+                }
+            }
+            game.quizSnowflakes = [];
+        }
+        
+        // Update snowflakes
+        function updateSnowflakes() {
+            for (let i = 0; i < game.snowflakes.length; i++) {
+                const snowflake = game.snowflakes[i];
+                
+                snowflake.y += snowflake.speed;
+                snowflake.x += snowflake.sway;
+                
+                // If snowflake goes below canvas, reset it to top
+                if (snowflake.y > canvas.height) {
+                    snowflake.y = -10;
+                    snowflake.x = Math.random() * canvas.width;
+                }
+                
+                // If snowflake goes beyond horizontal bounds, reset sway
+                if (snowflake.x < 0 || snowflake.x > canvas.width) {
+                    snowflake.sway = -snowflake.sway;
+                }
+            }
+        }
+        
+        // Draw snowflakes
+        function drawSnowflakes() {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            for (let i = 0; i < game.snowflakes.length; i++) {
+                const snowflake = game.snowflakes[i];
+                ctx.beginPath();
+                ctx.arc(snowflake.x, snowflake.y, snowflake.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Draw background
+        function drawBackground() {
+            if (game.backgroundImage && game.backgroundImage.complete) {
+                // Draw background image
+                ctx.drawImage(game.backgroundImage, 0, 0, canvas.width, canvas.height);
+            } else {
+                // Fallback: solid color background
+                ctx.fillStyle = '#a8d8ff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        
+        // Game loop
+        function gameLoop() {
+            if (!game.running || game.paused) return;
+            
+            // Clear canvas and draw background
+            drawBackground();
+            
+            // Draw snowflakes
+            drawSnowflakes();
+            updateSnowflakes();
+            
+            // Draw box
+            drawBox();
+            
+            // Update and draw toys
+            updateToys();
+            
+            // Check for quiz
+            checkForQuiz();
+            
+            // Check for victory
+            if (game.score >= 50) {
+                showVictory();
+                return;
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Draw gift box
+        function drawBox() {
+            if (game.boxImage && game.boxImage.complete) {
+                // Draw box image - ОЧЕНЬ БОЛЬШАЯ КОРОБКА
+                ctx.drawImage(game.boxImage, game.box.x, game.box.y, game.box.width, game.box.height);
+            } else {
+                // Fallback: draw simple box (очень большая)
+                ctx.fillStyle = '#C44545';
+                ctx.fillRect(game.box.x, game.box.y, game.box.width, game.box.height);
+                
+                // Box lid
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillRect(game.box.x - 10, game.box.y - 25, game.box.width + 20, 25);
+                
+                // Ribbon
+                ctx.fillStyle = '#FFD700';
+                ctx.fillRect(game.box.x + game.box.width/2 - 10, game.box.y, 20, game.box.height);
+                ctx.fillRect(game.box.x, game.box.y + game.box.height/2 - 10, game.box.width, 20);
+            }
+        }
+        
+        // Update toys
+        function updateToys() {
+            const currentTime = Date.now();
+            
+            // Add new toy
+            if (currentTime - game.lastToyTime > game.toyInterval) {
+                addToy();
+                game.lastToyTime = currentTime;
+                
+                // Gradually increase difficulty
+                if (game.toyInterval > 400) {
+                    game.toyInterval -= 3;
+                }
+            }
+            
+            // Update and draw toys
+            for (let i = game.toys.length - 1; i >= 0; i--) {
+                const toy = game.toys[i];
+                
+                // Move toy down - УВЕЛИЧЕННАЯ СКОРОСТЬ ПАДЕНИЯ
+                toy.y += toy.speed * 1.5;
+                
+                // Check if toy is caught
+                // Коробка теперь значительно больше, чем игрушки
+                if (
+                    toy.y + toy.height >= game.box.y &&
+                    toy.x + toy.width >= game.box.x &&
+                    toy.x <= game.box.x + game.box.width
+                ) {
+                    // Toy caught
+                    game.score++;
+                    updateStats();
+                    game.toys.splice(i, 1);
+                    continue;
+                }
+                
+                // Check if toy is missed
+                if (toy.y > canvas.height) {
+                    // Toy missed
+                    game.lives++;
+                    updateStats();
+                    game.toys.splice(i, 1);
+                    
+                    if (game.lives >= 3) {
+                        gameOver.style.display = 'flex';
+                        finalScore.textContent = game.score;
+                        game.running = false;
+                    }
+                    continue;
+                }
+                
+                // Draw toy
+                drawToy(toy);
+            }
+        }
+        
+        // Add a new toy
+        function addToy() {
+            const toyTypeIndex = Math.floor(Math.random() * toyTypes.length);
+            const toyType = toyTypes[toyTypeIndex];
+            
+            game.toys.push({
+                x: Math.random() * (canvas.width - toyType.width) + 30,
+                y: -toyType.height,
+                width: toyType.width,
+                height: toyType.height,
+                speed: 2 + Math.random() * 2, // УВЕЛИЧЕННАЯ БАЗОВАЯ СКОРОСТЬ
+                typeIndex: toyTypeIndex,
+                type: toyType
+            });
+        }
+        
+        // Draw a toy
+        function drawToy(toy) {
+            const img = game.toyImages[toy.typeIndex];
+            
+            if (img && img.complete) {
+                // Draw toy image at full size without circular mask
+                // Теперь игрушки будут выглядеть меньше по сравнению с коробкой
+                ctx.drawImage(img, toy.x, toy.y, toy.width, toy.height);
+            } else {
+                // Fallback: draw colored rectangle if image not loaded
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillRect(toy.x, toy.y, toy.width, toy.height);
+                
+                // Draw toy name
+                ctx.font = '11px Arial';
+                ctx.fillStyle = 'white';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(toy.type.name, toy.x + toy.width/2, toy.y + toy.height/2);
+            }
+        }
+        
+        // Update score and lives display
+        function updateStats() {
+            scoreValue.textContent = game.score;
+            livesValue.textContent = game.lives;
+        }
+        
+        // Check if it's time for a quiz
+        function checkForQuiz() {
+            if (game.score > 0 && game.score % 5 === 0 && game.score !== game.lastScoreForQuiz) {
+                game.lastScoreForQuiz = game.score;
+                showQuiz();
+            }
+        }
+        
+        // Show quiz
+        function showQuiz() {
+            game.paused = true;
+            
+            // Create snowflakes for quiz
+            createQuizSnowflakes();
+            
+            // Start quiz snowflake animation
+            const quizSnowflakeInterval = setInterval(updateQuizSnowflakes, 40);
+            game.quizSnowflakeInterval = quizSnowflakeInterval;
+            
+            // Select a random question
+            const questionIndex = Math.floor(Math.random() * quizQuestions.length);
+            const question = quizQuestions[questionIndex];
+            
+            // Display question
+            quizQuestion.textContent = question.question;
+            
+            // Clear previous options
+            quizOptions.innerHTML = '';
+            
+            // Add options
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'quiz-option';
+                button.textContent = option;
+                button.addEventListener('click', () => {
+                    clearInterval(quizSnowflakeInterval);
+                    removeQuizSnowflakes();
+                    checkAnswer(index, question.correct);
+                });
+                quizOptions.appendChild(button);
+            });
+            
+            // Show quiz container
+            quizContainer.style.display = 'flex';
+        }
+        
+        // Check quiz answer
+        function checkAnswer(selected, correct) {
+            if (selected === correct) {
+                // Correct answer - continue game
+                quizContainer.style.display = 'none';
+                game.paused = false;
+                gameLoop();
+            } else {
+                // Wrong answer - deduct points
+                game.score = Math.max(0, game.score - 5);
+                updateStats();
+                quizContainer.style.display = 'none';
+                game.paused = false;
+                gameLoop();
+            }
+        }
+        
+        // Show victory screen
+        function showVictory() {
+            game.running = false;
+            victory.style.display = 'flex';
+            createFireworks();
+        }
+        
+        // Create fireworks for victory
+        function createFireworks() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#EF476F', '#06D6A0'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = `${Math.random() * 100}%`;
+                    firework.style.top = `${Math.random() * 100}%`;
+                    document.body.appendChild(firework);
+                    
+                    // Animate firework
+                    setTimeout(() => {
+                        firework.style.transform = 'scale(3)';
+                        firework.style.opacity = '0';
+                    }, 10);
+                    
+                    // Remove firework after animation
+                    setTimeout(() => {
+                        if (firework.parentNode) {
+                            firework.parentNode.removeChild(firework);
+                        }
+                    }, 1000);
+                }, i * 100);
+            }
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            if (!game.running) {
+                init();
+            }
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            if (game.running) {
+                game.paused = !game.paused;
+                pauseBtn.textContent = game.paused ? 'Resume' : 'Pause';
+                
+                if (!game.paused) {
+                    gameLoop();
+                }
+            }
+        });
+        
+        restartBtn.addEventListener('click', init);
+        victoryRestartBtn.addEventListener('click', init);
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!game.running || game.paused) return;
+            
+            if (e.key === 'ArrowLeft' && game.box.x > 0) {
+                game.box.x -= game.box.speed;
+            } else if (e.key === 'ArrowRight' && game.box.x < canvas.width - game.box.width) {
+                game.box.x += game.box.speed;
+            }
+        });
+        
+        // Mouse controls
+        canvas.addEventListener('mousemove', (e) => {
+            if (!game.running || game.paused) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            
+            game.box.x = mouseX - game.box.width / 2;
+            
+            // Keep box within canvas bounds
+            if (game.box.x < 0) {
+                game.box.x = 0;
+            } else if (game.box.x > canvas.width - game.box.width) {
+                game.box.x = canvas.width - game.box.width;
+            }
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            game.box.y = canvas.height - 150; // УВЕЛИЧЕНО для очень большой коробки
+            game.box.x = canvas.width / 2 - 90; // Центрирование очень большой коробки
+            
+            // Redraw background if game is running
+            if (game.running) {
+                drawBackground();
+            }
+        });
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            game.box.y = canvas.height - 150; // УВЕЛИЧЕНО для очень большой коробки
+            game.box.x = canvas.width / 2 - 90; // Центрирование очень большой коробки
+        });
+    </script>
+</body>
+</html>
